@@ -17,8 +17,20 @@
 #ifndef ANDROID_EFFECTSCONFIGLOADER_H
 #define ANDROID_EFFECTSCONFIGLOADER_H
 
+#include "EffectsFactoryState.h"
+
+#ifdef  __cplusplus
+extern "C" {
+#endif
+
+
 /** Parses the platform effect configuration
  * and stores its content in the global EffectFactoryState. */
 int loadEffectConfig();
+
+
+#ifdef  __cplusplus
+} // extern "C"
+#endif
 
 #endif  // ANDROID_EFFECTSCONFIGLOADER_H
