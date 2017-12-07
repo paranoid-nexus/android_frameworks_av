@@ -14,12 +14,6 @@
  * limitations under the License.
  */
 
-/**
- * Handle a DISCONNECT by only opening and starting a new stream
- * without stopping and closing the old one.
- * This caused the new stream to use the old disconnected device.
- */
-
 #include <fcntl.h>
 #include <stdio.h>
 #include <string.h>
@@ -30,69 +24,19 @@
 #include <binder/MemoryHeapBase.h>
 #include <media/AudioTrack.h>
 
-#define MAX_INPUT_FILE_LINE_LENGTH 512
-#define MAX_OUTPUT_FILE_LINE_LENGTH 512
+#include "test_create_utils.h"
 
 #define NUM_ARGUMENTS 10
-#define VERSION_KEY "version"
 #define VERSION_VALUE "1.0"
 
 namespace android {
 
-int readLine(FILE *inputFile, char *line, int size) {
-    int ret = 0;
-    while (true) {
-        char *str = fgets(line, size, inputFile);
-        if (str == nullptr) {
-            ret = -1;
-            break;
-        }
-        if (feof(inputFile) != 0 || ferror(inputFile) != 0) {
-            ret = -1;
-            break;
-        }
-        if (strlen(str) != 0 && str[0] != '#') {
-            break;
-        }
-    }
-    return ret;
-}
-
-bool checkVersion(FILE *inputFile)
-{
-    char line[MAX_INPUT_FILE_LINE_LENGTH];
-    char versionKey[MAX_INPUT_FILE_LINE_LENGTH];
-    char versionValue[MAX_INPUT_FILE_LINE_LENGTH];
-
-    if (readLine(inputFile, line, MAX_INPUT_FILE_LINE_LENGTH) != 0) {
-        fprintf(stderr, "Missing version in input file\n");
-        return false;
-    }
-
-    if (sscanf(line, " %s %s", versionKey, versionValue) != 2) {
-        fprintf(stderr, "Malformed version in input file\n");
-        return false;
-    }
-    if (strcmp(versionKey, VERSION_KEY) != 0) {
-        fprintf(stderr, "Malformed version in input file\n");
-        return false;
-    }
-    if (strcmp(versionValue, VERSION_VALUE) != 0) {
-        fprintf(stderr, "Wrong input file version %s expecting %s\n", versionValue, VERSION_VALUE);
-        return false;
-    }
-    return true;
-}
-
-void callback(int event __unused, void* user __unused, void *info __unused)
-{
-}
-
-void testTrack(FILE *inputFile, int outputFileFd)
+int testTrack(FILE *inputFile, int outputFileFd)
 {
     char line[MAX_INPUT_FILE_LINE_LENGTH];
     uint32_t testCount = 0;
     Vector<String16> args;
+    int ret = 0;
 
     if (inputFile == nullptr) {
         sp<AudioTrack> track = new AudioTrack(AUDIO_STREAM_DEFAULT,
@@ -105,12 +49,12 @@ void testTrack(FILE *inputFile, int outputFileFd)
         } else {
             track->dump(outputFileFd, args);
         }
-        return;
+        return 0;
     }
 
     // check version
-    if (!checkVersion(inputFile)) {
-        return;
+    if (!checkVersion(inputFile, VERSION_VALUE)) {
+        return 1;
     }
 
     while (readLine(inputFile, line, MAX_INPUT_FILE_LINE_LENGTH) == 0) {
@@ -138,6 +82,7 @@ void testTrack(FILE *inputFile, int outputFileFd)
                    &frameCount, &notificationFrames, &useSharedBuffer,
                    &flags, &sessionId, &usage, &contentType) != NUM_ARGUMENTS) {
             fprintf(stderr, "Malformed line for test #%u in input file\n", testCount+1);
+            ret = 1;
             continue;
         }
         testCount++;
@@ -195,6 +140,7 @@ void testTrack(FILE *inputFile, int outputFileFd)
         }
         track->dump(outputFileFd, args);
     }
+    return ret;
 }
 
 }; // namespace android
@@ -202,59 +148,6 @@ void testTrack(FILE *inputFile, int outputFileFd)
 
 int main(int argc, char **argv)
 {
-    FILE *inputFile = nullptr;
-    int outputFileFd = STDOUT_FILENO;
-    mode_t mode = S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH;
-    int ret = 0;
-
-    if (argc > 5) {
-        fprintf(stderr, "Usage: %s [-i input_params.txt] [-o output_params.txt]\n", argv[0]);
-        return 1;
-    }
-
-    argv++;
-    while (*argv) {
-        if (strcmp(*argv, "-i") == 0) {
-            argv++;
-            if (*argv) {
-                inputFile = fopen(*argv, "r");
-                if (inputFile == nullptr) {
-                    ret = 1;
-                }
-            } else {
-                ret = 1;
-            }
-        }
-        if (strcmp(*argv, "-o") == 0) {
-            argv++;
-            if (*argv) {
-                outputFileFd = open(*argv, O_WRONLY|O_CREAT, mode);
-                if (outputFileFd < 0) {
-                    ret = 1;
-                }
-            } else {
-                ret = 1;
-            }
-            argv++;
-        }
-        if (*argv) {
-            argv++;
-        }
-    }
-
-    if (ret != 0) {
-        return ret;
-    }
-
-    android::testTrack(inputFile, outputFileFd);
-
-    if (inputFile) {
-        fclose(inputFile);
-    }
-    if (outputFileFd >= 0 && outputFileFd != STDOUT_FILENO) {
-        close(outputFileFd);
-    }
-
-    return ret;
+    return android::main(argc, argv, android::testTrack);
 }
 
