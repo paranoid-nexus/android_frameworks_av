@@ -39,7 +39,8 @@ class Decoder : public CallBackHandle {
           mSawInputEOS(false),
           mSawOutputEOS(false),
           mSignalledError(false),
-          mInputBuffer(nullptr) {
+          mInputBuffer(nullptr),
+          mOutFp(nullptr) {
         mExtractor = new Extractor();
     }
 
@@ -69,7 +70,7 @@ class Decoder : public CallBackHandle {
 
     // Process the frames and give decoded output
     int32_t decode(uint8_t *inputBuffer, vector<AMediaCodecBufferInfo> &frameInfo,
-                   string &codecName, bool asyncMode);
+                   string &codecName, bool asyncMode, FILE *outFp = nullptr);
 
     void dumpStatistics(string inputReference);
 
@@ -91,6 +92,7 @@ class Decoder : public CallBackHandle {
     int32_t mOffset;
     uint8_t *mInputBuffer;
     vector<AMediaCodecBufferInfo> mFrameMetaData;
+    FILE *mOutFp;
 
     /* Asynchronous locks */
     mutex mMutex;
