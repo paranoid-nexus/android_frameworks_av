@@ -17,7 +17,7 @@
 package android.media;
 
 /**
- * The spatialization level or mode supported by the spatializer stage effect implementation.
+ * The spatialization level supported by the spatializer stage effect implementation.
  * Used by methods of the ISpatializer interface.
  * {@hide}
  */
