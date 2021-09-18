@@ -31,15 +31,4 @@ oneway interface INativeSpatializerCallback {
      * (e.g. when the spatializer is enabled or disabled)
      */
     void onLevelChanged(SpatializationLevel level);
-
-    /** Called when the head tracking mode has changed
-     */
-    void onHeadTrackingModeChanged(SpatializerHeadTrackingMode mode);
-
-    /** Called when the head to stage pose hase been updated
-     * The head to stage pose is conveyed as a vector of 6 elements,
-     * where the first three are a translation vector and
-     * the last three are a rotation vector.
-     */
-    void onHeadToSoundStagePoseUpdated(in float[] headToStage);
 }
