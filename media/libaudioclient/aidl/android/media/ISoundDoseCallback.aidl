@@ -16,6 +16,8 @@
 
 package android.media;
 
+import android.media.SoundDoseRecord;
+
 /**
  * Interface used to push the sound dose related information from the audio
  * server to the AudioService#SoundDoseHelper.
@@ -23,4 +25,11 @@ package android.media;
 interface ISoundDoseCallback {
     /** Called whenever the momentary exposure exceeds the RS2 value. */
     oneway void onMomentaryExposure(float currentMel, int deviceId);
+
+    /**
+     * Notifies that the CSD value has changed. The currentCsd is normalized
+     * with value 1 representing 100% of sound dose. SoundDoseRecord represents
+     * the newest record that lead to the new currentCsd.
+     */
+    oneway void onNewCsdValue(float currentCsd, in SoundDoseRecord[] records);
 }
