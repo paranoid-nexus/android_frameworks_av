@@ -1,4 +1,4 @@
-_MARK_M_#EXTM3U
+#EXTM3U
 #EXT-X-INDEPENDENT-SEGMENTS
 #EXT-X-STREAM-INF:CLOSED-CAPTIONS=NONE,BANDWIDTH=165340,RESOLUTION=256x144,CODECS="mp4a.40.5,avc1.42c00b"
 https://non.existentsite.com/test-doesnt-dereference-these-paths/prog_index.m3u8

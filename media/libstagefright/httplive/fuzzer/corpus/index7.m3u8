@@ -1,4 +1,4 @@
-_MARK_M_#EXTM3U
+#EXTM3U
 #EXT-X-VERSION:4
 ## Created with Unified Streaming Platform  (version=1.11.3-24438)
 #EXT-X-SESSION-KEY:METHOD=AES-128,URI="https://demo.unified-streaming.com/video/tears-of-steel/aes.key"

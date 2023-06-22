@@ -1,4 +1,4 @@
-_MARK_M_#EXTM3U
+#EXTM3U
 #EXT-X-VERSION:5
 
 #EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",NAME="English stereo",LANGUAGE="en",AUTOSELECT=YES,URI="../../fuzz/arm64/httplive_fuzzer/index1.m3u8"
